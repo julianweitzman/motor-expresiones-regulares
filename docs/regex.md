@@ -89,6 +89,8 @@ El patrón describe qué se admite; el algoritmo del motor determina cómo se co
 
 Un motor de backtracking explora una posibilidad y, si no puede completar la coincidencia, vuelve a una decisión anterior para probar otra. Las decisiones pueden surgir de alternativas o de cantidades de repetición.
 
+Este recorrido es una búsqueda en profundidad. Puede implementarse mediante llamadas recursivas o una pila explícita de decisiones pendientes; no requiere necesariamente recursión del lenguaje. Guardar esas decisiones permite conservar prioridades y asociar capturas a cada recorrido.
+
 Por ejemplo, al comprobar `a*a` sobre `aaa`, un recorrido codicioso puede asignar inicialmente las tres letras a `a*`. Como falta una letra para la `a` final, retrocede y deja que `a*` reconozca solo dos; la última letra completa el patrón.
 
 Este enfoque permite implementar muchas construcciones, pero ciertos patrones producen una cantidad enorme de caminos. Con coincidencia completa, `(a+)+` ante muchas letras `a` seguidas de `!` puede obligar a un motor sin optimizaciones suficientes a explorar muchas particiones antes de rechazar la entrada. Para este patrón fijo, el coste de un backtracking ingenuo puede crecer exponencialmente con la longitud del texto.
@@ -101,9 +103,29 @@ Un motor basado en autómatas transforma el patrón en una máquina de estados. 
 
 Para el reconocimiento clásico mediante esta simulación, si `n` es la longitud del texto y `m` el número de estados del autómata compilado, una cota habitual es O(n·m) de tiempo y O(m) de memoria de trabajo. La compilación y el almacenamiento del autómata se consideran por separado. El número de estados depende del patrón y de cómo se expanden construcciones como las repeticiones acotadas.
 
+Por ejemplo, en `a*b`, al inicio se puede intentar leer otra `a` o pasar a reconocer la `b`. Tras leer cada `a`, ambas posibilidades siguen disponibles. Una simulación de Thompson actualiza un conjunto de estados activos; no crea un hilo del sistema operativo por posibilidad. Antes y después del consumo de caracteres debe considerar también las transiciones que no consumen entrada, llamadas transiciones épsilon.
+
+Para decidir únicamente si existe coincidencia, llegar al mismo estado con la misma posición de entrada no requiere conservar todos los caminos anteriores: se puede conservar una sola posibilidad equivalente. Las capturas y las prioridades de selección requieren tratamiento adicional, porque dos caminos que reconocen el mismo texto pueden producir capturas diferentes.
+
 Un autómata determinista, una vez construido y con transiciones de coste constante, puede reconocer el texto en O(n). Sin embargo, construirlo puede requerir un número de estados exponencial respecto al autómata no determinista. Obtener capturas, aplicar Unicode o realizar búsquedas con otras estrategias puede añadir costes que deben analizarse específicamente.
 
 Por eso, decir que «las regex son O(n)» sin identificar el algoritmo, el patrón y la operación es insuficiente. Las retroreferencias generales tampoco encajan directamente en un autómata finito; algunos motores las omiten para ofrecer garantías de rendimiento.
+
+### DFA y construcción bajo demanda
+
+Un autómata finito determinista o DFA representa cada conjunto relevante de estados del autómata no determinista como un solo estado compuesto. La ejecución mantiene un único estado de ese DFA y consulta su transición para cada carácter. Tras terminar la entrada, comprueba si el estado permite aceptar.
+
+La construcción por subconjuntos explica tanto su rapidez como su posible coste: un autómata con `m` estados tiene hasta 2^m subconjuntos. No siempre aparecen todos, pero materializarlos por adelantado puede ser demasiado costoso.
+
+Un DFA perezoso construye y guarda solo los estados y transiciones que necesita durante la ejecución. Si se vuelve a necesitar una transición ya calculada, la reutiliza. Esto reduce el trabajo inicial, aunque sigue necesitando controlar el tamaño de la caché; descartarla o cambiar de algoritmo introduce costes adicionales. Aquí «perezoso» describe la construcción del autómata, no los cuantificadores perezosos.
+
+### Por qué se combinan algoritmos
+
+Los motores prácticos pueden elegir distintos caminos según la consulta: comprobar existencia, localizar los extremos de una coincidencia u obtener capturas. Un DFA puede resultar útil para localizar una coincidencia y otra ejecución puede recuperar sus grupos. Las optimizaciones también pueden buscar primero un literal obligatorio para descartar posiciones que nunca coincidirán.
+
+Una máquina virtual de regex es una forma de representar y ejecutar instrucciones, no una garantía de complejidad: sus instrucciones pueden recorrerse con backtracking o manteniendo conjuntos de estados. Del mismo modo, compilar a código máquina mediante JIT puede reducir costes de ejecución sin eliminar por sí solo la explosión de caminos del algoritmo elegido.
+
+La comparación de backtracking y Thompson se desarrolla en [el primer artículo de Russ Cox](https://swtch.com/~rsc/regexp/regexp1.html); su [descripción de un motor de producción](https://swtch.com/~rsc/regexp/regexp3.html) muestra cómo combinar estrategias, cachés y optimizaciones.
 
 ### Límites prácticos
 
