@@ -22,12 +22,6 @@ Para empezar, basta con distinguir tres elementos:
 - **Texto:** la entrada sobre la que comprobamos esa regla.
 - **Motor:** el programa que interpreta el patrón y determina si el texto coincide.
 
-## Primer paso: patrones literales
-
-Un patrón literal representa exactamente los caracteres escritos, en el mismo orden. Por ejemplo, el patrón `sol` describe la secuencia formada por `s`, seguida de `o` y seguida de `l`.
-
-Por ahora usaremos únicamente letras corrientes en los ejemplos. Más adelante estudiaremos los símbolos que tienen un significado especial y cómo representar esos símbolos literalmente.
-
 ## Qué significa coincidir
 
 Hay que distinguir dos operaciones: comprobar si **todo el texto** coincide con el patrón y buscar una coincidencia **dentro del texto**. La respuesta puede cambiar según la operación elegida.
@@ -46,6 +40,6 @@ Una búsqueda dentro del texto sí podría encontrar `sol` en `el sol`: en ese c
 
 ## Para qué sirve un patrón
 
-Con estos patrones literales, comprobar una coincidencia completa equivale a comprobar que los dos textos sean iguales. Es un punto de partida pequeño para entender el motor.
+Cuando un patrón representa un texto literal, como `sol`, comprobar una coincidencia completa equivale a comprobar que los dos textos sean iguales.
 
-Las expresiones regulares permiten también describir alternativas y repeticiones. Así, un solo patrón puede representar varios textos posibles. Estudiaremos esas reglas una por una después de comprender la coincidencia literal.
+Las expresiones regulares permiten también describir alternativas y repeticiones. Así, un solo patrón puede representar varios textos posibles. La [guía de sintaxis](regex-sintaxis.md) comienza con los patrones literales como base para estudiar estas reglas.
