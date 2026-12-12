@@ -218,6 +218,20 @@ El **modo multilínea**, cuando está disponible, permite que estas anclas recon
 
 El contexto determina la función de `^`: en `[^0-9]` niega una clase de caracteres; fuera de la clase, como en `^sol`, es un ancla de inicio.
 
+### Límites de palabra
+
+Al buscar `sol` dentro de un texto, también se puede encontrar en `girasol` o `soles`. Para exigir límites de palabra, muchas sintaxis ofrecen la aserción `\b`. El patrón `\bsol\b` encuentra `sol` en `el sol brilla`, pero no en `girasol` ni en `soles`.
+
+Un límite de palabra se define mediante la clase de caracteres de palabra del motor, habitualmente la misma que utiliza `\w`. Existe en una posición donde un lado es un carácter de palabra y el otro no; el inicio o el final del texto también pueden formar ese límite cuando tienen un carácter de palabra al lado.
+
+El límite no tiene que ser un espacio: `\bsol\b` puede encontrar `sol` en `(sol)` o `sol!`. En cambio, normalmente no lo encuentra en `sol_1`, porque el guion bajo y el dígito también pertenecen a `\w`.
+
+Como las anclas, `\b` comprueba una posición sin consumir caracteres. En ` sol `, la coincidencia de `\bsol\b` es `sol`, sin los espacios que la rodean. La definición exacta de carácter de palabra y, por tanto, de sus límites depende del motor y sus opciones; no equivale necesariamente a una palabra de un idioma natural.
+
+La aserción `\B` exige una posición que no sea un límite de palabra. Por ejemplo, `\Bsol` puede encontrar `sol` dentro de `girasol`, porque entre `a` y `s` no hay límite: ambos son caracteres de palabra.
+
+El contexto vuelve a ser importante: lo anterior describe `\b` fuera de una clase. En muchas sintaxis, `[\b]` representa el carácter de retroceso, no una aserción de límite de palabra.
+
 ## Glosario de símbolos
 
 Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará conforme se estudien otros; los motores de regex tienen variantes y extensiones, por lo que no existe una lista universal válida para todos ellos.
@@ -234,6 +248,8 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `[^...]` | Clase negada. | Reconoce un carácter que no pertenece al conjunto indicado. |
 | `^` fuera de una clase | Ancla de inicio. | Exige el inicio del texto o, en modo multilínea, un inicio de línea según el motor. |
 | `$` fuera de una clase | Ancla de final. | Comprueba una posición final según las reglas del motor y del modo multilínea. |
+| `\b` fuera de una clase | Límite de palabra. | Comprueba una transición entre carácter de palabra y otro que no lo sea, incluidos los extremos cuando corresponda. |
+| `\B` fuera de una clase | Ausencia de límite de palabra. | Comprueba una posición que no sea un límite de palabra. |
 | `.` fuera de una clase | Comodín de un carácter. | Reconoce un carácter; el tratamiento de los saltos de línea depende del motor y sus opciones. |
 | `\` | Escape. | Introduce un escape, como `\+` para un signo más literal. |
 | `\.` | Punto literal. | Reconoce el carácter `.`. |
