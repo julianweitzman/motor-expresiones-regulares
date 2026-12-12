@@ -71,6 +71,33 @@ La diferencia entre `*` y `+` permite precisar el ejemplo anterior: `a(b+|c+)` e
 
 La agrupación sigue determinando qué se repite: `ab{3}` admite `abbb`, mientras que `(ab){3}` admite `ababab`.
 
+## Clases de caracteres: elegir un carácter de un conjunto
+
+Los corchetes `[...]` definen una clase de caracteres: permiten reconocer **un solo carácter** entre los que contienen. Por ejemplo, `[abc]` coincide con `a`, con `b` o con `c`, pero no coincide por completo con `abc`.
+
+Al añadir un cuantificador, cada repetición elige un carácter del conjunto de forma independiente. Así, `[abc]{2}` admite dos caracteres, como `aa`, `ab`, `bc` o `ca`. No admite `abc`, porque contiene tres caracteres.
+
+Los corchetes y los paréntesis cumplen funciones diferentes:
+
+- `(abc){2}` repite la secuencia completa y reconoce `abcabc`.
+- `[abc]{2}` reconoce dos caracteres elegidos entre `a`, `b` y `c`.
+
+No hace falta escribir alternancias dentro de una clase: `[abc]` ofrece las mismas opciones de carácter que `(a|b|c)`. En `[a|b]`, la barra vertical representa otra opción literal: el carácter `|`.
+
+### Rangos dentro de una clase
+
+Un guion entre dos extremos permite expresar un rango. En los siguientes ejemplos usamos rangos ASCII:
+
+- `[a-z]`: una letra minúscula entre `a` y `z`.
+- `[A-Z]`: una letra mayúscula entre `A` y `Z`.
+- `[0-9]`: un dígito entre `0` y `9`.
+
+Los extremos están incluidos. Estos rangos no representan todas las letras o todos los dígitos de Unicode: por ejemplo, `[a-z]` no incluye `ñ` ni `á`.
+
+Una clase puede reunir varios rangos: `[a-zA-Z]` admite una letra ASCII minúscula o mayúscula. Sigue reconociendo un solo carácter; para reconocer varios se añade un cuantificador.
+
+Por ejemplo, `[A-Z][0-9]{3}` describe una letra ASCII mayúscula seguida de exactamente tres dígitos ASCII. Coincide con `A123` o `Z007`, pero no con `a123` ni con `A12`.
+
 ## Glosario de símbolos
 
 Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará conforme se estudien otros; los motores de regex tienen variantes y extensiones, por lo que no existe una lista universal válida para todos ellos.
@@ -81,6 +108,8 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `ab` | Concatenación, sin símbolo propio. | Primero `a` y después `b`. |
 | `\|` | Alternancia. | Permite elegir entre el patrón de la izquierda y el de la derecha. |
 | `(...)` | Agrupación. | Trata el contenido como una unidad; los paréntesis delimitan el grupo. |
+| `[...]` | Clase de caracteres. | Reconoce un carácter perteneciente al conjunto indicado. |
+| `-` dentro de una clase, entre extremos | Rango. | En `[a-z]`, incluye los caracteres desde `a` hasta `z`. |
 | `*` | Cero o más repeticiones. | Permite que el elemento anterior no aparezca o se repita. |
 | `+` | Una o más repeticiones. | Exige al menos una aparición del elemento anterior. |
 | `?` | Elemento opcional. | Permite cero o una aparición del elemento anterior. |
