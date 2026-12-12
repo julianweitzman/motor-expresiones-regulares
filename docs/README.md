@@ -1,7 +1,7 @@
 # Documentación
 
-## Introducción a Regax
+## Introducción a Regex
 
-- [Introducción a las expresiones regulares](regax.md)
-- [Sintaxis de las expresiones regulares](regax-sintaxis.md)
+- [Introducción a las expresiones regulares](regex.md)
+- [Sintaxis de las expresiones regulares](regex-sintaxis.md)
 
