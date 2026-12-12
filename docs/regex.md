@@ -80,3 +80,33 @@ En teoría de la computación, un **lenguaje** es un conjunto de cadenas. Una ex
 Esta capacidad resulta útil en el análisis léxico: reconocer unidades como identificadores o números dentro de un código fuente. Un parser analiza cómo se relacionan esas unidades para formar estructuras mayores. Las estructuras con anidamiento arbitrario, como paréntesis dentro de paréntesis sin un límite fijo, requieren mecanismos que van más allá de las expresiones regulares clásicas.
 
 Las variantes prácticas pueden añadir capacidades adicionales, por lo que conviene distinguir los conceptos teóricos de las funciones que ofrece un motor concreto.
+
+## Ejecución y rendimiento
+
+El patrón describe qué se admite; el algoritmo del motor determina cómo se comprueba. Dos motores pueden aceptar una misma expresión y tener costes muy diferentes.
+
+### Backtracking: explorar decisiones y retroceder
+
+Un motor de backtracking explora una posibilidad y, si no puede completar la coincidencia, vuelve a una decisión anterior para probar otra. Las decisiones pueden surgir de alternativas o de cantidades de repetición.
+
+Por ejemplo, al comprobar `a*a` sobre `aaa`, un recorrido codicioso puede asignar inicialmente las tres letras a `a*`. Como falta una letra para la `a` final, retrocede y deja que `a*` reconozca solo dos; la última letra completa el patrón.
+
+Este enfoque permite implementar muchas construcciones, pero ciertos patrones producen una cantidad enorme de caminos. Con coincidencia completa, `(a+)+` ante muchas letras `a` seguidas de `!` puede obligar a un motor sin optimizaciones suficientes a explorar muchas particiones antes de rechazar la entrada. Para este patrón fijo, el coste de un backtracking ingenuo puede crecer exponencialmente con la longitud del texto.
+
+Cambiar un cuantificador de codicioso a perezoso cambia el orden de exploración, pero no garantiza eliminar el problema. La combinación de un patrón costoso y una entrada controlada externamente puede causar una denegación de servicio por expresiones regulares, conocida como ReDoS.
+
+### Autómatas: mantener estados posibles
+
+Un motor basado en autómatas transforma el patrón en una máquina de estados. Una simulación del autómata no determinista de Thompson mantiene el conjunto de estados que podrían estar activos después de leer cada parte del texto, en lugar de volver a explorar por separado todos los caminos equivalentes.
+
+Para el reconocimiento clásico mediante esta simulación, si `n` es la longitud del texto y `m` el número de estados del autómata compilado, una cota habitual es O(n·m) de tiempo y O(m) de memoria de trabajo. La compilación y el almacenamiento del autómata se consideran por separado. El número de estados depende del patrón y de cómo se expanden construcciones como las repeticiones acotadas.
+
+Un autómata determinista, una vez construido y con transiciones de coste constante, puede reconocer el texto en O(n). Sin embargo, construirlo puede requerir un número de estados exponencial respecto al autómata no determinista. Obtener capturas, aplicar Unicode o realizar búsquedas con otras estrategias puede añadir costes que deben analizarse específicamente.
+
+Por eso, decir que «las regex son O(n)» sin identificar el algoritmo, el patrón y la operación es insuficiente. Las retroreferencias generales tampoco encajan directamente en un autómata finito; algunos motores las omiten para ofrecer garantías de rendimiento.
+
+### Límites prácticos
+
+Una regex es apropiada para reconocer estructuras textuales que se puedan describir con claridad, pero una expresión muy larga no sustituye automáticamente a un parser. Para estructuras anidadas, reglas semánticas o transformaciones complejas suele convenir combinar reconocimiento léxico con código específico.
+
+Al evaluar rendimiento deben considerarse tanto entradas válidas como entradas que casi coinciden y fallan al final. También importa reutilizar el patrón compilado cuando la interfaz lo permita, en lugar de volver a compilarlo en cada uso. En motores de backtracking pueden existir límites o tiempos máximos de ejecución; son controles adicionales, no una prueba de que cualquier patrón sea eficiente.

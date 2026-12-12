@@ -246,6 +246,48 @@ La aserción `\B` exige una posición que no sea un límite de palabra. Por ejem
 
 El contexto vuelve a ser importante: lo anterior describe `\b` fuera de una clase. En muchas sintaxis, `[\b]` representa el carácter de retroceso, no una aserción de límite de palabra.
 
+## Aserciones de contexto: lookahead y lookbehind
+
+Estas construcciones comprueban el texto situado antes o después de la posición actual sin consumirlo como parte de la aserción. No todos los motores las admiten.
+
+| Construcción | Condición | Ejemplo de búsqueda |
+| --- | --- | --- |
+| `(?=...)` | Lo siguiente debe coincidir con el contenido. | `sol(?=!)` encuentra `sol` en `sol!`, sin incluir `!`. |
+| `(?!...)` | Lo siguiente no debe coincidir con el contenido. | `sol(?!!)` encuentra `sol` en `sol?`, pero no en `sol!`. |
+| `(?<=...)` | Lo anterior debe coincidir con el contenido. | `(?<=€)[0-9]+` encuentra `25` en `€25`, sin incluir `€`. |
+| `(?<!...)` | Lo anterior no debe coincidir con el contenido. | `(?<!a)b` encuentra `b` en `cb`, pero no en `ab`. |
+
+La aserción puede examinar caracteres sin incluirlos en la coincidencia. En `sol(?=!)`, el signo debe existir aunque no se consuma. La ausencia de consumo importa si se exige coincidencia completa: ese patrón no reconoce por completo `sol!`, porque deja el signo fuera.
+
+Muchos motores restringen la longitud de los patrones dentro de un lookbehind; algunos exigen una longitud fija y otros admiten más posibilidades. Estas construcciones no deben suponerse portables sin consultar el motor.
+
+## Opciones de interpretación
+
+Además del patrón, el motor puede recibir opciones. Algunas sintaxis permiten declararlas dentro de la expresión, mediante indicadores como los siguientes:
+
+| Indicador habitual | Efecto |
+| --- | --- |
+| `(?i)` | Comparación sin distinguir mayúsculas y minúsculas. |
+| `(?m)` | Modo multilínea: cambia los límites que reconocen `^` y `$`. |
+| `(?s)` | Modo dotall: permite que `.` reconozca también saltos de línea. |
+| `(?x)` | Modo extendido: permite organizar el patrón con espacios de formato y comentarios, según las reglas del motor. |
+
+Por ejemplo, `(?i)sol` puede reconocer `sol`, `Sol` o `SOL`. Las reglas exactas de comparación de letras Unicode dependen del motor y sus opciones.
+
+Los modos multilínea y dotall son independientes. En un texto con varias líneas, `(?m)^sol$` puede buscar una línea cuyo contenido sea `sol`; no hace que el punto reconozca saltos de línea. Por su parte, `(?s)a.*b` puede abarcar saltos de línea entre `a` y `b` sin modificar por sí solo las anclas.
+
+El modo extendido afecta a la escritura del patrón, no elimina espacios del texto de entrada. Los detalles sobre espacios literales, clases y comentarios deben consultarse para la sintaxis elegida. Algunas herramientas ofrecen opciones equivalentes mediante su interfaz en lugar de estos indicadores.
+
+## Reemplazos con capturas
+
+El reemplazo utiliza el resultado de una búsqueda para construir otro texto. Su plantilla tiene una sintaxis propia, distinta de la del patrón.
+
+Por ejemplo, se puede buscar `([0-9]{4})-([0-9]{2})-([0-9]{2})` y utilizar la plantilla `$3/$2/$1`, en una herramienta que admita referencias de reemplazo con `$n`. Así, `2026-12-25` se transforma en `25/12/2026`.
+
+El patrón captura año, mes y día; la plantilla los coloca en otro orden e inserta barras literales. `$1` no significa aquí «reconocer de nuevo el grupo 1», sino «insertar el contenido capturado por el grupo 1».
+
+La notación para referencias, signos de dólar literales y barras invertidas depende de la herramienta. También debe distinguirse reemplazar solo la primera coincidencia de reemplazar todas. Algunas interfaces permiten una función de reemplazo para realizar cálculos o transformaciones que una plantilla no expresa.
+
 ## Glosario de símbolos
 
 Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará conforme se estudien otros; los motores de regex tienen variantes y extensiones, por lo que no existe una lista universal válida para todos ellos.
@@ -257,6 +299,13 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `\|` | Alternancia. | Permite elegir entre el patrón de la izquierda y el de la derecha. |
 | `(...)` | Grupo capturante en muchas sintaxis. | Trata el contenido como una unidad y permite recuperar el fragmento reconocido. |
 | `(?:...)` | Grupo no capturante. | Agrupa el contenido sin crear una captura, en las sintaxis que lo admiten. |
+| `(?=...)` / `(?!...)` | Lookahead positivo / negativo. | Exigen o descartan una coincidencia a continuación sin consumirla. |
+| `(?<=...)` / `(?<!...)` | Lookbehind positivo / negativo. | Exigen o descartan una coincidencia anterior sin consumirla. |
+| `(?i)` | Opción de comparación. | Activa comparación sin distinguir mayúsculas y minúsculas, donde se admita. |
+| `(?m)` | Opción multilínea. | Cambia las posiciones reconocidas por las anclas de inicio y final. |
+| `(?s)` | Opción dotall. | Permite que el punto reconozca saltos de línea. |
+| `(?x)` | Opción de formato extendido. | Permite espacios de formato y comentarios conforme a las reglas del motor. |
+| `$1`, `$2`, etc., en una plantilla | Inserción de capturas en reemplazos. | Inserta el grupo indicado en las herramientas que usan esta notación. |
 | `\1`, `\2`, etc. | Referencias a capturas. | Exigen el texto capturado por el grupo indicado, en las sintaxis que admiten esta notación. |
 | `[...]` | Clase de caracteres. | Reconoce un carácter perteneciente al conjunto indicado. |
 | `-` dentro de una clase, entre extremos | Rango. | En `[a-z]`, incluye los caracteres desde `a` hasta `z`. |
