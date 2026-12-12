@@ -128,6 +128,30 @@ Los ejemplos anteriores muestran el patrón que recibe el motor. Si se escribe d
 
 Por ejemplo, el patrón `a\+` se puede escribir como `r"a\+"` en Rust o como `@"a\+"` en C#. En una cadena ordinaria de ambos lenguajes se escribe `"a\\+"`. Las tres formas entregan el mismo patrón al motor; las comillas y los prefijos pertenecen al lenguaje anfitrión.
 
+## Cuantificadores codiciosos y perezosos
+
+Un patrón puede admitir varias coincidencias en un mismo texto. En muchos motores, los cuantificadores ordinarios son **codiciosos**: prefieren consumir tantas repeticiones como sea posible, siempre que el resto del patrón pueda coincidir.
+
+Para observar esa preferencia, aquí buscamos una coincidencia dentro del texto, en lugar de exigir coincidencia completa. Al buscar `<.*>` en `<uno><dos>`, la coincidencia es `<uno><dos>`: `.*` puede abarcar `uno><dos` y dejar el último `>` para completar el patrón. El motor no interpreta las etiquetas ni trata el primer `>` como un límite implícito.
+
+Muchas sintaxis permiten añadir `?` a un cuantificador para hacerlo **perezoso**: prefiere la menor cantidad de repeticiones que permita completar el patrón. Al buscar `<.*?>` en el mismo texto, la primera coincidencia es `<uno>`.
+
+| Codicioso | Perezoso |
+| --- | --- |
+| `*` | `*?` |
+| `+` | `+?` |
+| `?` | `??` |
+| `{n,m}` | `{n,m}?` |
+| `{n,}` | `{n,}?` |
+
+La diferencia es una preferencia, no una prohibición de consumir más o menos. Si se exige coincidencia completa, `<.*?>` también puede reconocer todo `<uno><dos>`: terminar en el primer `>` dejaría texto sin reconocer, por lo que necesita una coincidencia más larga.
+
+También se puede limitar directamente lo que admite la repetición. En `<[^>]*>`, la clase `[^>]` impide consumir un `>` dentro del contenido. Así, la búsqueda en `<uno><dos>` encuentra primero `<uno>` sin necesitar un cuantificador perezoso. Expresar el límite mediante el conjunto de caracteres permitidos y cambiar la preferencia del cuantificador son decisiones diferentes.
+
+Estos ejemplos muestran selección de fragmentos, no un parser de HTML. Un patrón de esta forma no contempla la estructura general ni todas las reglas de ese lenguaje.
+
+Las preferencias descritas son habituales en motores con selección de tipo Perl. Otros motores pueden aplicar reglas como la coincidencia más larga y no admitir cuantificadores perezosos. Codicioso o perezoso tampoco determina por sí solo la eficiencia ni exige un algoritmo concreto de ejecución.
+
 ## Capturas: recuperar partes de una coincidencia
 
 En muchas sintaxis, los paréntesis ordinarios `(...)` cumplen dos funciones: agrupan elementos y crean una **captura**. Una captura permite recuperar el fragmento de texto reconocido por ese grupo.
@@ -190,6 +214,7 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `*` | Cero o más repeticiones. | Permite que el elemento anterior no aparezca o se repita. |
 | `+` | Una o más repeticiones. | Exige al menos una aparición del elemento anterior. |
 | `?` | Elemento opcional. | Permite cero o una aparición del elemento anterior. |
+| `*?`, `+?`, `??`, `{n,m}?`, `{n,}?` | Cuantificadores perezosos. | En las sintaxis que los admiten, prefieren la menor cantidad de repeticiones que permita completar la coincidencia. |
 | `{n}` | Repetición exacta. | Exige `n` apariciones del elemento anterior. |
 | `{n,m}` | Repetición con límites. | Permite entre `n` y `m` apariciones del elemento anterior. |
 | `{n,}` | Repetición con mínimo. | Exige al menos `n` apariciones del elemento anterior. |
