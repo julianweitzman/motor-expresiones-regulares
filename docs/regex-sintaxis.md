@@ -128,6 +128,33 @@ Los ejemplos anteriores muestran el patrón que recibe el motor. Si se escribe d
 
 Por ejemplo, el patrón `a\+` se puede escribir como `r"a\+"` en Rust o como `@"a\+"` en C#. En una cadena ordinaria de ambos lenguajes se escribe `"a\\+"`. Las tres formas entregan el mismo patrón al motor; las comillas y los prefijos pertenecen al lenguaje anfitrión.
 
+## Clases abreviadas y Unicode
+
+Muchas sintaxis proporcionan abreviaturas para clases frecuentes. Cada una de las siguientes reconoce un carácter de su clase; para reconocer varios se añade un cuantificador.
+
+| Abreviatura | Clase habitual |
+| --- | --- |
+| `\d` | Dígitos decimales. |
+| `\w` | Caracteres de palabra, según la definición del motor. |
+| `\s` | Caracteres de espacio en blanco, como espacios, tabulaciones y saltos de línea. |
+| `\D` | Caracteres que no pertenecen a `\d`. |
+| `\W` | Caracteres que no pertenecen a `\w`. |
+| `\S` | Caracteres que no pertenecen a `\s`. |
+
+Por ejemplo, `\d+` reconoce uno o más dígitos. `\s+` reconoce uno o más caracteres de espacio en blanco, que pueden incluir saltos de línea. `\S+` reconoce una secuencia sin espacios en blanco.
+
+Estas abreviaturas no siempre equivalen a conjuntos ASCII. Según el motor y sus opciones, `\d` puede reconocer solo `[0-9]` o también otros dígitos decimales Unicode, como `٣`. Si se necesitan exclusivamente los diez dígitos ASCII, `[0-9]` expresa ese conjunto de forma explícita.
+
+En un modo ASCII habitual, `\w` equivale a `[a-zA-Z0-9_]`: incluye dígitos y guion bajo, por lo que no significa «solo letras». Con Unicode puede incluir muchas más letras y otros caracteres; la definición exacta depende del motor. Por tanto, `\w+` tampoco garantiza que el resultado sea una palabra de un idioma natural ni un identificador válido de un lenguaje de programación.
+
+La barra invertida no convierte siempre el carácter siguiente en literal: `\+` representa un signo más, pero `\d` introduce una clase. Cada secuencia debe interpretarse conforme a la sintaxis del motor.
+
+### Carácter visible y unidad reconocida
+
+En Unicode, un símbolo visible puede estar formado por varios puntos de código. Por ejemplo, una `é` puede representarse con un único punto de código o con una `e` seguida de un acento combinante. Un patrón no debe suponerse capaz de tratar ambas representaciones como equivalentes automáticamente.
+
+Según el motor, sus opciones y su representación del texto, una operación puede trabajar sobre bytes, unidades de código o puntos de código. Ninguno de estos conceptos equivale siempre a un carácter visible completo, también llamado grafema. Esto importa al interpretar «un carácter» en clases, comodines y cuantificadores.
+
 ## Cuantificadores codiciosos y perezosos
 
 Un patrón puede admitir varias coincidencias en un mismo texto. En muchos motores, los cuantificadores ordinarios son **codiciosos**: prefieren consumir tantas repeticiones como sea posible, siempre que el resto del patrón pueda coincidir.
@@ -211,6 +238,9 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `\` | Escape. | Introduce un escape, como `\+` para un signo más literal. |
 | `\.` | Punto literal. | Reconoce el carácter `.`. |
 | `\\` | Barra invertida literal. | Reconoce una barra invertida. |
+| `\d` / `\D` | Dígitos / complemento. | Reconocen un dígito decimal o un carácter que no lo sea, según la definición del motor. |
+| `\w` / `\W` | Caracteres de palabra / complemento. | Reconocen un carácter de palabra o uno que no pertenezca a esa clase. |
+| `\s` / `\S` | Espacio en blanco / complemento. | Reconocen un carácter de espacio en blanco o uno que no lo sea. |
 | `*` | Cero o más repeticiones. | Permite que el elemento anterior no aparezca o se repita. |
 | `+` | Una o más repeticiones. | Exige al menos una aparición del elemento anterior. |
 | `?` | Elemento opcional. | Permite cero o una aparición del elemento anterior. |
