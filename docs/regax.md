@@ -18,7 +18,7 @@ Por ahora usaremos únicamente letras corrientes en los ejemplos. Más adelante 
 
 Hay que distinguir dos operaciones: comprobar si **todo el texto** coincide con el patrón y buscar una coincidencia **dentro del texto**. La respuesta puede cambiar según la operación elegida.
 
-En la primera versión de este proyecto usaremos coincidencia completa: el patrón debe describir todo el texto, sin que sobren caracteres.
+En una coincidencia completa, el patrón debe describir todo el texto, sin que sobren caracteres. Los siguientes ejemplos muestran esta operación:
 
 | Patrón | Texto | ¿Coincide por completo? | Motivo |
 | --- | --- | --- | --- |
@@ -28,12 +28,10 @@ En la primera versión de este proyecto usaremos coincidencia completa: el patr�
 | `sol` | `soles` | No | Sobran letras al final. |
 | `sol` | `el sol` | No | Sobran caracteres al principio. |
 
-Una búsqueda dentro del texto sí podría encontrar `sol` en `el sol`. Esa operación queda fuera del alcance inicial del motor.
+Una búsqueda dentro del texto sí podría encontrar `sol` en `el sol`: en ese caso, basta con que una parte del texto coincida con el patrón.
 
 ## Para qué sirve un patrón
 
 Con estos patrones literales, comprobar una coincidencia completa equivale a comprobar que los dos textos sean iguales. Es un punto de partida pequeño para entender el motor.
 
 Las expresiones regulares permiten también describir alternativas y repeticiones. Así, un solo patrón puede representar varios textos posibles. Estudiaremos esas reglas una por una después de comprender la coincidencia literal.
-
-Estos ejemplos explican el comportamiento que queremos entender; no indican que el motor ya esté implementado. La elección de cómo procesar ASCII y Unicode sigue pendiente.
