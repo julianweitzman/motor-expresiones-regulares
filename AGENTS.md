@@ -25,7 +25,7 @@ El README menciona backtracking y autómatas de Thompson. Esa referencia no impl
 
 - La primera versión comprobará si todo el texto coincide con el patrón (coincidencia completa). La búsqueda de coincidencias dentro de un texto queda fuera de ese alcance inicial.
 - Empezar con patrones literales y añadir operadores uno por uno.
-- Estudiar las diferencias entre ASCII y Unicode antes de decidir cómo procesar el texto. Esa decisión sigue pendiente.
+- El motor usará ASCII para los patrones y el texto de entrada.
 - La eficiencia es un objetivo de diseño. Explicar los costes de las técnicas elegidas y sus compromisos.
 - No asumir que todo motor de expresiones regulares es O(n). Al hablar de complejidad, distinguir el tamaño del texto y el del patrón, y las garantías de los autómatas frente al posible coste exponencial del backtracking.
 - Por ahora no hay restricciones adicionales acordadas sobre dependencias o `unsafe`. Definirlas cuando sean relevantes, sin presentarlas como decisiones ya tomadas.
