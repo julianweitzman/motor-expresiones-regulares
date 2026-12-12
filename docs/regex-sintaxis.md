@@ -128,6 +128,31 @@ Los ejemplos anteriores muestran el patrón que recibe el motor. Si se escribe d
 
 Por ejemplo, el patrón `a\+` se puede escribir como `r"a\+"` en Rust o como `@"a\+"` en C#. En una cadena ordinaria de ambos lenguajes se escribe `"a\\+"`. Las tres formas entregan el mismo patrón al motor; las comillas y los prefijos pertenecen al lenguaje anfitrión.
 
+## Capturas: recuperar partes de una coincidencia
+
+En muchas sintaxis, los paréntesis ordinarios `(...)` cumplen dos funciones: agrupan elementos y crean una **captura**. Una captura permite recuperar el fragmento de texto reconocido por ese grupo.
+
+Por ejemplo, el patrón `([0-9]{4})-([0-9]{2})-([0-9]{2})`, aplicado a `2026-12-25`, reconoce la fecha completa y distingue tres partes:
+
+| Resultado | Texto |
+| --- | --- |
+| Coincidencia completa | `2026-12-25` |
+| Grupo 1 | `2026` |
+| Grupo 2 | `12` |
+| Grupo 3 | `25` |
+
+Los grupos de captura ordinarios se numeran por el orden de sus paréntesis de apertura, empezando por 1. Muchas interfaces utilizan el grupo 0 para la coincidencia completa. El programa consulta esos resultados mediante la interfaz del motor; capturar no convierte automáticamente los fragmentos a números ni valida que la fecha exista.
+
+Los paréntesis anidados también pueden capturar: en `(a(b))`, aplicado a `ab`, el grupo 1 contiene `ab` y el grupo 2 contiene `b`.
+
+### Agrupar sin capturar
+
+Si solo se necesita organizar el patrón, muchas sintaxis ofrecen `(?:...)`, un **grupo no capturante**. Por ejemplo, `(?:ab)+` repite la secuencia `ab` sin crear una captura para ese grupo.
+
+En cambio, `(ab)+` agrupa y captura. No debe interpretarse como una petición universal de una lista con todas las repeticiones: muchos motores exponen solo la última captura del grupo repetido; otros ofrecen además un historial. La coincidencia completa sigue incluyendo toda la secuencia reconocida.
+
+El prefijo `?:` forma parte de la apertura del grupo no capturante. En esa posición, el `?` no significa «cero o una vez». Como ocurre con otros metacaracteres, su función depende del contexto.
+
 ## Anclas: condiciones sobre la posición
 
 Los patrones también pueden exigir dónde debe ocurrir una coincidencia. Las **anclas** comprueban posiciones sin consumir caracteres del texto.
@@ -151,7 +176,8 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `a`, `b`, etc. | Caracteres literales. | Representan esos mismos caracteres. |
 | `ab` | Concatenación, sin símbolo propio. | Primero `a` y después `b`. |
 | `\|` | Alternancia. | Permite elegir entre el patrón de la izquierda y el de la derecha. |
-| `(...)` | Agrupación. | Trata el contenido como una unidad; los paréntesis delimitan el grupo. |
+| `(...)` | Grupo capturante en muchas sintaxis. | Trata el contenido como una unidad y permite recuperar el fragmento reconocido. |
+| `(?:...)` | Grupo no capturante. | Agrupa el contenido sin crear una captura, en las sintaxis que lo admiten. |
 | `[...]` | Clase de caracteres. | Reconoce un carácter perteneciente al conjunto indicado. |
 | `-` dentro de una clase, entre extremos | Rango. | En `[a-z]`, incluye los caracteres desde `a` hasta `z`. |
 | `[^...]` | Clase negada. | Reconoce un carácter que no pertenece al conjunto indicado. |
