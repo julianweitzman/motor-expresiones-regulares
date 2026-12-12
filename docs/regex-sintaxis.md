@@ -128,6 +128,20 @@ Los ejemplos anteriores muestran el patrón que recibe el motor. Si se escribe d
 
 Por ejemplo, el patrón `a\+` se puede escribir como `r"a\+"` en Rust o como `@"a\+"` en C#. En una cadena ordinaria de ambos lenguajes se escribe `"a\\+"`. Las tres formas entregan el mismo patrón al motor; las comillas y los prefijos pertenecen al lenguaje anfitrión.
 
+## Anclas: condiciones sobre la posición
+
+Los patrones también pueden exigir dónde debe ocurrir una coincidencia. Las **anclas** comprueban posiciones sin consumir caracteres del texto.
+
+En el comportamiento habitual sin modo multilínea, `^` exige el inicio del texto. Al buscar `sol` en `el sol`, se puede encontrar la palabra; al buscar `^sol`, no, porque la palabra no comienza al inicio del texto. En cambio, `^sol` puede encontrarse en `sol brillante`: el ancla inicial no exige que la coincidencia abarque también el final.
+
+El símbolo `$` exige una posición final. Su significado preciso depende del motor: puede admitir también la posición anterior a un salto de línea final. Para un texto sin saltos de línea, `sol$` permite encontrar `sol` en `el sol`, pero no en `sol brillante`.
+
+En un texto sin saltos de línea, `^sol$` exige que `sol` ocupe todo el texto. Sin embargo, para comprobar coincidencia completa en general conviene conocer la operación que ofrece el motor y sus reglas; rodear un patrón con `^` y `$` no es una sustitución universal de esa operación.
+
+El **modo multilínea**, cuando está disponible, permite que estas anclas reconozcan también límites de línea dentro de un texto. Es una opción distinta de permitir que `.` reconozca saltos de línea: cambiar las anclas no cambia por sí solo el comodín.
+
+El contexto determina la función de `^`: en `[^0-9]` niega una clase de caracteres; fuera de la clase, como en `^sol`, es un ancla de inicio.
+
 ## Glosario de símbolos
 
 Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará conforme se estudien otros; los motores de regex tienen variantes y extensiones, por lo que no existe una lista universal válida para todos ellos.
@@ -141,6 +155,8 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `[...]` | Clase de caracteres. | Reconoce un carácter perteneciente al conjunto indicado. |
 | `-` dentro de una clase, entre extremos | Rango. | En `[a-z]`, incluye los caracteres desde `a` hasta `z`. |
 | `[^...]` | Clase negada. | Reconoce un carácter que no pertenece al conjunto indicado. |
+| `^` fuera de una clase | Ancla de inicio. | Exige el inicio del texto o, en modo multilínea, un inicio de línea según el motor. |
+| `$` fuera de una clase | Ancla de final. | Comprueba una posición final según las reglas del motor y del modo multilínea. |
 | `.` fuera de una clase | Comodín de un carácter. | Reconoce un carácter; el tratamiento de los saltos de línea depende del motor y sus opciones. |
 | `\` | Escape. | Introduce un escape, como `\+` para un signo más literal. |
 | `\.` | Punto literal. | Reconoce el carácter `.`. |
