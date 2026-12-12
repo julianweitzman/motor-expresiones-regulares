@@ -204,6 +204,20 @@ En cambio, `(ab)+` agrupa y captura. No debe interpretarse como una petición un
 
 El prefijo `?:` forma parte de la apertura del grupo no capturante. En esa posición, el `?` no significa «cero o una vez». Como ocurre con otros metacaracteres, su función depende del contexto.
 
+### Referencias a capturas: repetir el mismo texto
+
+Una **referencia a captura**, también llamada retroreferencia o *backreference*, exige que vuelva a aparecer el texto reconocido por un grupo anterior. En muchas sintaxis, `\1` referencia el grupo 1, `\2` el grupo 2, etc. La notación exacta y sus posibles ambigüedades dependen del motor.
+
+Por ejemplo, `([ab])\1` admite `aa` o `bb`, pero no `ab` ni `ba`: el grupo captura una letra y la referencia exige esa misma letra. En cambio, `[ab]{2}` admite las cuatro combinaciones, porque cada repetición elige de forma independiente.
+
+La captura puede abarcar varios caracteres. Con coincidencia completa, `([a-z]+)-\1` admite `hola-hola` y `abc-abc`, pero no `hola-adios`. El grupo captura una secuencia y la referencia exige que se repita después del guion. Estos ejemplos asumen comparación sensible a mayúsculas y minúsculas, sin opciones que la alteren.
+
+Una referencia no vuelve a ejecutar el patrón del grupo: exige el texto que ese grupo capturó en la coincidencia que se está evaluando. Por eso, `([a-z]+)-([a-z]+)` sí permite dos secuencias diferentes: son dos capturas independientes, no una referencia de la segunda a la primera.
+
+También hay que distinguir una referencia dentro del patrón de la notación usada para insertar capturas en un reemplazo. Por ejemplo, una herramienta puede usar `\1` en el patrón y `$1` en el texto de reemplazo; esas notaciones pertenecen a operaciones distintas y deben consultarse para cada herramienta.
+
+Las retroreferencias son una extensión que no ofrecen todos los motores. En general, permiten expresar restricciones que van más allá de los lenguajes regulares clásicos: recordar una cadena de longitud arbitraria y exigir su repetición exacta no puede resolverse en general con un autómata finito. Esto afecta a los algoritmos disponibles y sus garantías de rendimiento, aunque no significa que todo patrón con referencias sea lento.
+
 ## Anclas: condiciones sobre la posición
 
 Los patrones también pueden exigir dónde debe ocurrir una coincidencia. Las **anclas** comprueban posiciones sin consumir caracteres del texto.
@@ -243,6 +257,7 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `\|` | Alternancia. | Permite elegir entre el patrón de la izquierda y el de la derecha. |
 | `(...)` | Grupo capturante en muchas sintaxis. | Trata el contenido como una unidad y permite recuperar el fragmento reconocido. |
 | `(?:...)` | Grupo no capturante. | Agrupa el contenido sin crear una captura, en las sintaxis que lo admiten. |
+| `\1`, `\2`, etc. | Referencias a capturas. | Exigen el texto capturado por el grupo indicado, en las sintaxis que admiten esta notación. |
 | `[...]` | Clase de caracteres. | Reconoce un carácter perteneciente al conjunto indicado. |
 | `-` dentro de una clase, entre extremos | Rango. | En `[a-z]`, incluye los caracteres desde `a` hasta `z`. |
 | `[^...]` | Clase negada. | Reconoce un carácter que no pertenece al conjunto indicado. |
