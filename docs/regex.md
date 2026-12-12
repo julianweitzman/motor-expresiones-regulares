@@ -2,6 +2,20 @@
 
 Una **expresión regular**, abreviada habitualmente como **regex**, es un patrón que describe qué textos cumplen una regla. El patrón se escribe mediante una sintaxis que el motor de expresiones regulares interpreta.
 
+Podemos entenderla como una forma de describir un conjunto de cadenas: por ejemplo, las que contienen una palabra concreta o las que están formadas por uno o más dígitos. Sirve para buscar texto, comprobar formatos y seleccionar fragmentos que después se pueden extraer o reemplazar.
+
+## Origen y evolución
+
+Las expresiones regulares tienen su origen en la teoría matemática de la computación. En la década de 1950, Stephen Cole Kleene desarrolló una notación para describir conjuntos de secuencias relacionados con los autómatas finitos. Su informe [*Representation of Events in Nerve Nets and Finite Automata*](https://www.rand.org/pubs/research_memoranda/RM704.html), de 1951, estudia qué secuencias pueden reconocer estos modelos.
+
+Un autómata finito es una máquina abstracta con un número finito de estados: lee una entrada y cambia de estado según lo que encuentra. La relación entre estos autómatas y las expresiones regulares permite conectar una descripción del texto con un procedimiento para reconocerlo.
+
+En la década de 1960, Ken Thompson llevó las expresiones regulares a la búsqueda de texto en el editor QED y publicó su algoritmo en 1968. Después se extendieron por las herramientas de Unix; a finales de la década de 1970 formaban parte de programas como `ed`, `grep`, `sed` y `awk`. Este recorrido se describe en el [artículo de Russ Cox sobre expresiones regulares y autómatas](https://swtch.com/~rsc/regexp/regexp1.html).
+
+Con el tiempo surgieron distintas variantes de sintaxis y capacidades. Por eso, dos herramientas pueden admitir expresiones regulares sin aceptar exactamente los mismos patrones. Algunas variantes incorporan operaciones que van más allá de las expresiones regulares de la teoría matemática.
+
+## Patrón, texto y motor
+
 Para empezar, basta con distinguir tres elementos:
 
 - **Patrón:** la regla que queremos comprobar.
