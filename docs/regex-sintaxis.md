@@ -98,6 +98,36 @@ Una clase puede reunir varios rangos: `[a-zA-Z]` admite una letra ASCII minúscu
 
 Por ejemplo, `[A-Z][0-9]{3}` describe una letra ASCII mayúscula seguida de exactamente tres dígitos ASCII. Coincide con `A123` o `Z007`, pero no con `a123` ni con `A12`.
 
+### Clases negadas: excluir caracteres
+
+Un `^` justo después del corchete de apertura niega la clase. Por ejemplo, `[^0-9]` reconoce un solo carácter que no sea un dígito ASCII. Puede ser una letra, un espacio o un signo.
+
+Con coincidencia completa, `a` coincide con `[^0-9]`, pero `ab` no, porque contiene dos caracteres. El patrón `[^0-9]+` permite uno o más caracteres de esa clase: admite `ab`, pero no `ab3`.
+
+La negación depende de la posición del símbolo: aquí se explica `^` inmediatamente después de `[`. Fuera de los corchetes tiene otra función.
+
+## Metacaracteres y escapes
+
+Un metacarácter tiene una función sintáctica, como `+` para repetir. Para representar literalmente muchos de estos símbolos, se antepone una barra invertida `\`, llamada carácter de escape.
+
+Por ejemplo, `a+` admite una o más letras `a`, mientras que `a\+` reconoce el texto literal `a+`. De la misma forma, `\*` reconoce un asterisco y `\(ab\)` reconoce el texto `(ab)`, incluidos sus paréntesis. Para reconocer una barra invertida literal se escribe `\\` en el patrón.
+
+La barra invertida no es un carácter adicional que deba aparecer en el texto cuando introduce estos escapes. Además, no debe añadirse indiscriminadamente a cualquier carácter: algunas secuencias con barra invertida tienen significados especiales y otras pueden ser inválidas según el motor.
+
+### El punto: un carácter comodín
+
+Fuera de una clase, `.` es un metacarácter que reconoce un carácter, normalmente con la excepción de los saltos de línea. El tratamiento exacto de esos saltos depende del motor y de sus opciones. Para estos ejemplos usaremos textos sin saltos de línea.
+
+El patrón `a.b` admite `acb`, `a7b` y `a.b`: entre la `a` y la `b` debe haber exactamente un carácter. No admite `ab` ni `axxb` por completo.
+
+Para exigir un punto literal se escribe `\.`. Por ejemplo, `archivo\.txt` reconoce `archivo.txt`, pero no `archivoXtxt`.
+
+### Patrón y cadena del lenguaje de programación
+
+Los ejemplos anteriores muestran el patrón que recibe el motor. Si se escribe dentro de una cadena de un lenguaje de programación, puede haber una segunda capa de escapes.
+
+Por ejemplo, el patrón `a\+` se puede escribir como `r"a\+"` en Rust o como `@"a\+"` en C#. En una cadena ordinaria de ambos lenguajes se escribe `"a\\+"`. Las tres formas entregan el mismo patrón al motor; las comillas y los prefijos pertenecen al lenguaje anfitrión.
+
 ## Glosario de símbolos
 
 Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará conforme se estudien otros; los motores de regex tienen variantes y extensiones, por lo que no existe una lista universal válida para todos ellos.
@@ -110,6 +140,11 @@ Esta referencia reúne todos los símbolos presentados en la guía. Se ampliará
 | `(...)` | Agrupación. | Trata el contenido como una unidad; los paréntesis delimitan el grupo. |
 | `[...]` | Clase de caracteres. | Reconoce un carácter perteneciente al conjunto indicado. |
 | `-` dentro de una clase, entre extremos | Rango. | En `[a-z]`, incluye los caracteres desde `a` hasta `z`. |
+| `[^...]` | Clase negada. | Reconoce un carácter que no pertenece al conjunto indicado. |
+| `.` fuera de una clase | Comodín de un carácter. | Reconoce un carácter; el tratamiento de los saltos de línea depende del motor y sus opciones. |
+| `\` | Escape. | Introduce un escape, como `\+` para un signo más literal. |
+| `\.` | Punto literal. | Reconoce el carácter `.`. |
+| `\\` | Barra invertida literal. | Reconoce una barra invertida. |
 | `*` | Cero o más repeticiones. | Permite que el elemento anterior no aparezca o se repita. |
 | `+` | Una o más repeticiones. | Exige al menos una aparición del elemento anterior. |
 | `?` | Elemento opcional. | Permite cero o una aparición del elemento anterior. |
