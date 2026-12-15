@@ -1,0 +1,28 @@
+/// Construcciones léxicas del patrón; no implica que el motor ya las soporte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TipoToken {
+    Literal(u8),
+    AbreParentesis,
+    CierraParentesis,
+    Pipe,
+    Asterisco,
+    Mas,
+    Interrogacion,
+    AbreLlave,
+    CierraLlave,
+    Coma,
+    AbreCorchete,
+    CierraCorchete,
+    Guion,
+    Circunflejo,
+    Dolar,
+    Punto,
+    Digito,
+    NoDigito,
+    CaracterDePalabra,
+    NoCaracterDePalabra,
+    EspacioEnBlanco,
+    NoEspacioEnBlanco,
+    LimiteDePalabra,
+    NoLimiteDePalabra,
+}
