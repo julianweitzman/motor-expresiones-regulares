@@ -4,7 +4,6 @@ pub enum TipoToken {
     Literal(u8),
     AbreParentesis,
     CierraParentesis,
-    AbreGrupoNoCapturante,
     Pipe,
     Asterisco,
     Mas,
